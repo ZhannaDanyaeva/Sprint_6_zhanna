@@ -32,25 +32,18 @@ public class AccordionTest {
                     "accordion__heading-6", "accordion__heading-7"
             };
 
-            // Ожидаем и проверяем каждый элемент аккордеона
             for (String headingId : accordionHeadings) {
-                // Находим элемент аккордеона и прокручиваем до него
                 WebElement accordion = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(headingId)));
                 ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView();", accordion);
 
-                // Кликаем по элементу аккордеона
                 accordion.click();
 
-                // Ожидаем появления текста в раскрытом элементе
                 WebElement panel = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(headingId.replace("heading", "panel"))));
 
-                // Получаем текст
                 String actualText = panel.getText().trim();
 
-                // Ожидаем, что будет подходящий текст для каждого аккордеона (можно задать разные ожидания для каждого)
                 String expectedText = getExpectedTextForAccordion(headingId);
 
-                // Проверяем, совпадают ли тексты
                 Assertions.assertEquals(expectedText, actualText, "Тексты не совпадают для " + headingId);
             }
 
