@@ -18,14 +18,13 @@ public class OrderPage {
     private final By nextButton = By.xpath("//button[contains(@class, 'Button_Button__ra12g') and contains(@class, 'Button_Middle__1CSJM')]");
 
 
-
     private final By dateInput = By.xpath("//input[@placeholder='* Когда привезти самокат']");
     private final By rentalPeriodDropdown = By.className("Dropdown-placeholder");
     private final By rentalOption = By.xpath("//div[contains(@class,'Dropdown-option') and text()='сутки']");
     private final By scooterColorCheckbox = By.id("black");
     private final By commentInput = By.xpath("//input[@placeholder='Комментарий для курьера']");
     private final By orderButton = By.xpath("//button[text()='Заказать']");
-    private final By confirmButton = By.xpath("//button[text()='Да']");
+    private final By confirmButton = By.cssSelector(".Button_Button__ra12g.Button_Middle__1CSJM");
 
     public void fillFirstStep(String name, String surname, String address, String metro, String phone) {
         driver.findElement(nameInput).sendKeys(name);

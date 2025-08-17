@@ -1,85 +1,45 @@
 package tests;
 
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.openqa.selenium.*;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class AccordionTest {
 
-    private WebDriver driver;
+    private DriverFactory factory = new DriverFactory();
+
     private WebDriverWait wait;
 
-    @BeforeEach
-    public void initDriver() {
-        String browser = System.getProperty("browser", "chrome");
-        if (browser.equalsIgnoreCase("firefox")) {
-            setUpFirefox();
-        } else {
-            setUpChrome();
-        }
-    }
 
-    public void setUpChrome() {
-        WebDriverManager.chromedriver().setup();
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--start-maximized");
-        driver = new ChromeDriver(options);
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-    }
-
-    public void setUpFirefox() {
-        WebDriverManager.firefoxdriver().setup();
-        driver = new FirefoxDriver();
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-    }
+    @RegisterExtension
+    private DriverExtension extension = new DriverExtension();
 
     @Test
     public void testAccordionOpensCorrectAnswer() {
-        driver.get("https://qa-scooter.praktikum-services.ru/");
 
-        closeCookieBannerIfPresent();
+        WebDriver driver = extension.getDriver();
+        var mainPage = new MainPage(driver);
 
-        WebElement accordionButton = driver.findElement(By.id("accordion__heading-0"));
+//        mainPage.closeCookieBannerIfPresent();
 
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", accordionButton);
+        mainPage.findAccordionButton();
 
-        try {
-            accordionButton.click();
-        } catch (ElementClickInterceptedException e) {
-            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", accordionButton);
-        }
+        mainPage.choseAccordionElement();
 
-        WebElement panel = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("accordion__panel-0")));
-        String actualText = panel.getText().trim();
-        String expectedText = "Сутки — 400 рублей. Оплата курьеру — наличными или картой.";
+        mainPage.checkTexts();
 
-        Assertions.assertEquals(expectedText, actualText, "Тексты не совпадают для accordion__panel-0");
+        mainPage.closeCookieBannerIfPresent();
     }
 
-    private void closeCookieBannerIfPresent() {
-        try {
-            WebElement cookieBanner = driver.findElement(By.className("App_CookieConsent__1yUIN"));
-            WebElement acceptButton = cookieBanner.findElement(By.tagName("button"));
-            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", acceptButton);
-        } catch (NoSuchElementException | ElementClickInterceptedException ignored) {
-        }
-    }
-
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
-    }
 }
