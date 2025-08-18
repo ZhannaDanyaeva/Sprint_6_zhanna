@@ -40,6 +40,6 @@ public class AccordionTest {
         mainPage.checkTexts();
 
         mainPage.closeCookieBannerIfPresent();
-    }
 
+    }
 }

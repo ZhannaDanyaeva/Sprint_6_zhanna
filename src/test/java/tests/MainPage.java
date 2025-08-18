@@ -19,7 +19,24 @@ public class MainPage {
     protected final By panel = By.id("accordion__panel-0");
     protected final By questionOrder = By.xpath("//*[text()='Хотите оформить заказ?']");
     protected final By topOrderButton = By.cssSelector(".Header_Nav__AGCXC .Button_Button__ra12g");
-    protected final By bottomOrderButton = By.cssSelector(".Home_FinishButton__1_cWm .Button_Button__ra12g Button_Middle__1CSJM");
+    protected final By bottomOrderButton = By.cssSelector(".Home_FinishButton__1_cWm .Button_Button__ra12g.Button_Middle__1CSJM");
+
+
+    private final By nameInput = By.xpath("//input[@placeholder='* Имя']");
+    private final By surnameInput = By.xpath("//input[@placeholder='* Фамилия']");
+    private final By addressInput = By.xpath("//input[@placeholder='* Адрес: куда привезти заказ']");
+    private final By metroInput = By.xpath("//input[contains(@class, 'select-search__input') and @placeholder='* Станция метро']");
+    private final By phoneInput = By.xpath("//input[@placeholder='* Телефон: на него позвонит курьер']");
+    private final By nextButton = By.xpath("//button[contains(@class, 'Button_Button__ra12g') and contains(@class, 'Button_Middle__1CSJM')]");
+
+
+    private final By dateInput = By.xpath("//input[@placeholder='* Когда привезти самокат']");
+    private final By rentalPeriodDropdown = By.className("Dropdown-placeholder");
+    private final By rentalOption = By.xpath("//div[contains(@class,'Dropdown-option') and text()='сутки']");
+    private final By scooterColorCheckbox = By.id("black");
+    private final By commentInput = By.xpath("//input[@placeholder='Комментарий для курьера']");
+    private final By orderButton = By.xpath("//button[contains(@class,'Button_Button__ra12g') and contains(@class,'Button_Middle__1CSJM') and text()='Заказать']");
+    private final By confirmButton = By.xpath("//*[text()='Да']");
 
 
 
@@ -59,8 +76,6 @@ public class MainPage {
         }
     }
 
-
-}
 
     public void findAccordionButton() {
         new WebDriverWait(driver, Duration.ofSeconds(10))
@@ -107,6 +122,54 @@ public class MainPage {
         By successOrder = By.className("Order_Modal__YZ-d3");
         driver.findElement(successOrder).isDisplayed();
 
+    }
+
+
+
+    // Открывает аккордеон по индексу
+    public void openAccordionByIndex(int index) {
+        By question = By.id("accordion__heading-" + index);
+        driver.findElement(question).click();
+    }
+
+    // Проверяет текст по индексу
+    public void checkAccordionTextByIndex(int index, String expectedText) {
+        By answer = By.id("accordion__panel-" + index);
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.visibilityOfElementLocated(answer));
+        String actualText = driver.findElement(answer).getText().trim();
+        Assertions.assertEquals(expectedText, actualText, "Тексты не совпадают для элемента #" + index);
+    }
+
+    public void fillFirstStep(String name, String surname, String address, String metro, String phone) {
+        driver.findElement(nameInput).sendKeys(name);
+        driver.findElement(surnameInput).sendKeys(surname);
+        driver.findElement(addressInput).sendKeys(address);
+        driver.findElement(metroInput).click();
+
+        WebElement element = driver.findElement(By.cssSelector("li.select-search__row[data-value='1']"));
+        element.click();
+
+        driver.findElement(phoneInput).sendKeys(phone);
+        driver.findElement(nextButton).click();
+    }
+
+    public void fillSecondStep(String date, String comment) {
+
+        driver.findElement(dateInput).sendKeys(date);
+
+        WebElement day30 = driver.findElement(By.xpath(
+                "//div[contains(@class, 'react-datepicker__day') and text()='30']"
+        ));
+        day30.click();
+
+        driver.findElement(rentalPeriodDropdown).click();
+        driver.findElement(rentalOption).click();
+        driver.findElement(scooterColorCheckbox).click();
+        driver.findElement(commentInput).sendKeys(comment);
+        closeCookieBannerIfPresent();
+        driver.findElement(orderButton).click();
+        driver.findElement(confirmButton).click();
     }
 }
 

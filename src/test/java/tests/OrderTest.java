@@ -19,7 +19,6 @@ public class OrderTest {
 //    private WebDriver driver;
 //    private WebDriverWait wait;
     private MainPage mainPage;
-    private OrderPage orderPage;
 //    private ConfirmationModal confirmationModal;
 
 
@@ -39,17 +38,17 @@ public class OrderTest {
 
         WebDriver driver = extension.getDriver();
 
-        var orderPage = new OrderPage(driver);
-        MainPage mainPage = new MainPage(driver);
-
+        var mainPage = new MainPage(driver);
+//        MainPage mainPage = new MainPage(driver);
         mainPage.openMainPage();
 
 
         mainPage.openMainPage();
         mainPage.clickTopOrderButton();
 
-        orderPage.fillFirstStep(name, surname, address, metro, phone);
-        orderPage.fillSecondStep(date, comment);
+        mainPage.fillFirstStep(name, surname, address, metro, phone);
+        mainPage.fillSecondStep(date, comment);
+        mainPage.closeCookieBannerIfPresent();
 
         mainPage.answerQuestionOrder();
         mainPage.confirmOrder();
