@@ -1,4 +1,4 @@
-package tests;
+package ru.yandex.praktikum.pageobjects;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;

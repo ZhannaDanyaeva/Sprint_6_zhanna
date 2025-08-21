@@ -10,6 +10,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import ru.yandex.praktikum.pageobjects.MainPage;
 
 import java.time.Duration;
 
@@ -30,8 +31,9 @@ public class AccordionTest {
 
         WebDriver driver = extension.getDriver();
         var mainPage = new MainPage(driver);
+        mainPage.openMainPage();
 
-//        mainPage.closeCookieBannerIfPresent();
+        mainPage.closeCookieBannerIfPresent();
 
         mainPage.findAccordionButton();
 

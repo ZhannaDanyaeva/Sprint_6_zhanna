@@ -4,6 +4,8 @@ package tests;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.openqa.selenium.WebDriver;
+import ru.yandex.praktikum.pageobjects.MainPage;
+import ru.yandex.praktikum.pageobjects.StatusPage;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

@@ -1,27 +1,20 @@
-package tests;
+package ru.yandex.praktikum.pageobjects;
 
 import org.junit.jupiter.api.Assertions;
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-public class MainPage {
+public class OrderPage {
     private final WebDriver driver;
-    protected final By goButton = By.cssSelector(".Header_Button__28dPO");
-    protected final By orderIdInput = By.cssSelector(".Input_Input__1iN_Z");
-    protected final By orderStatus = By.className("Header_Link__1TAG7");
-    protected final By cookieBanner = By.className("App_CookieConsent__1yUIN");
-    protected final By accordionButton = By.id("accordion__heading-0");
-    protected final By panel = By.id("accordion__panel-0");
     protected final By questionOrder = By.xpath("//*[text()='Хотите оформить заказ?']");
     protected final By topOrderButton = By.cssSelector(".Header_Nav__AGCXC .Button_Button__ra12g");
     protected final By bottomOrderButton = By.cssSelector(".Home_FinishButton__1_cWm .Button_Button__ra12g.Button_Middle__1CSJM");
-
-
     private final By nameInput = By.xpath("//input[@placeholder='* Имя']");
     private final By surnameInput = By.xpath("//input[@placeholder='* Фамилия']");
     private final By addressInput = By.xpath("//input[@placeholder='* Адрес: куда привезти заказ']");
@@ -38,64 +31,10 @@ public class MainPage {
     private final By orderButton = By.xpath("//button[contains(@class,'Button_Button__ra12g') and contains(@class,'Button_Middle__1CSJM') and text()='Заказать']");
     private final By confirmButton = By.xpath("//*[text()='Да']");
 
-
-
-    public MainPage(WebDriver driver) {
+    public OrderPage(WebDriver driver) {
         this.driver = driver;
     }
 
-    public void openMainPage () {
-        driver.get("https://qa-scooter.praktikum-services.ru/");
-    }
-
-    public void clickOnOrderStatus () {
-        driver.findElement(orderStatus).click();
-    }
-
-    public void typeOrderId (String orderId) {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(orderIdInput));
-        driver.findElement(orderIdInput).sendKeys(orderId);
-    }
-
-    public StatusPage clickOnGoButton () {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(goButton));
-        driver.findElement(goButton).click();
-        return new StatusPage(driver);
-    }
-
-    public void closeCookieBannerIfPresent() {
-        try {
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-            WebElement cookieBanner = wait.until(ExpectedConditions.visibilityOfElementLocated(By.className("App_CookieConsent__1yUIN")));
-
-            WebElement closeButton = driver.findElement(By.className("App_CookieButton__3cvqF"));
-            closeButton.click();
-        } catch (TimeoutException ignored) {
-        }
-    }
-
-
-    public void findAccordionButton() {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(accordionButton));
-        driver.findElement(accordionButton).isDisplayed();
-
-    }
-
-    public void choseAccordionElement() {
-        driver.findElement(accordionButton).click();
-    }
-
-    public void checkTexts() {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(panel));
-        String actualText = driver.findElement(panel).getText().trim();
-        String expectedText = "Сутки — 400 рублей. Оплата курьеру — наличными или картой.";
-
-        Assertions.assertEquals(expectedText, actualText, "Тексты не совпадают для accordion__panel-0");
-    }
 
     public void clickTopOrderButton() {
         driver.findElement(topOrderButton).click();
@@ -107,7 +46,7 @@ public class MainPage {
 
 
     public void answerQuestionOrder() {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
+        new org.openqa.selenium.support.ui.WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.visibilityOfElementLocated(questionOrder));
         driver.findElement(bottomOrderButton).isDisplayed();
 
@@ -119,8 +58,12 @@ public class MainPage {
     }
 
     public void successOrder() {
-        By successOrder = By.className("Order_Modal__YZ-d3");
-        driver.findElement(successOrder).isDisplayed();
+        By answer = By.className("Order_ModalHeader__3FDaJ");
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.visibilityOfElementLocated(answer));
+        String actualText = driver.findElement(answer).getText();
+        String expectedText = "Заказ оформлен";
+        Assertions.assertEquals(expectedText, actualText, "Тексты не совпадают для элемента #");
 
     }
 
@@ -147,29 +90,43 @@ public class MainPage {
         driver.findElement(addressInput).sendKeys(address);
         driver.findElement(metroInput).click();
 
-        WebElement element = driver.findElement(By.cssSelector("li.select-search__row[data-value='1']"));
-        element.click();
+        new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(ExpectedConditions.elementToBeClickable(By.cssSelector("li.select-search__row[data-value='1']")))
+                .click();
+
 
         driver.findElement(phoneInput).sendKeys(phone);
         driver.findElement(nextButton).click();
     }
 
+    public void closeCookieBannerIfPresent() {
+        try {
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+            WebElement cookieBanner = wait.until(ExpectedConditions.visibilityOfElementLocated(By.className("App_CookieConsent__1yUIN")));
+
+            WebElement closeButton = driver.findElement(By.className("App_CookieButton__3cvqF"));
+            closeButton.click();
+        } catch (TimeoutException ignored) {
+        }
+    }
     public void fillSecondStep(String date, String comment) {
 
-        driver.findElement(dateInput).sendKeys(date);
+            driver.findElement(dateInput).sendKeys(date);
 
-        WebElement day30 = driver.findElement(By.xpath(
-                "//div[contains(@class, 'react-datepicker__day') and text()='30']"
-        ));
-        day30.click();
+            WebElement day30 = driver.findElement(By.xpath(
+                    "//div[contains(@class, 'react-datepicker__day') and text()='30']"
+            ));
+            day30.click();
 
-        driver.findElement(rentalPeriodDropdown).click();
-        driver.findElement(rentalOption).click();
-        driver.findElement(scooterColorCheckbox).click();
-        driver.findElement(commentInput).sendKeys(comment);
-        closeCookieBannerIfPresent();
-        driver.findElement(orderButton).click();
-        driver.findElement(confirmButton).click();
-    }
-}
+            driver.findElement(rentalPeriodDropdown).click();
+            driver.findElement(rentalOption).click();
+            driver.findElement(scooterColorCheckbox).click();
+            driver.findElement(commentInput).sendKeys(comment);
+            closeCookieBannerIfPresent();
+            driver.findElement(orderButton).click();
+            driver.findElement(confirmButton).click();
+        }
+        }
+
+
 
