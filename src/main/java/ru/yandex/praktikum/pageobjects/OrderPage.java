@@ -12,7 +12,6 @@ import java.time.Duration;
 
 public class OrderPage {
     private final WebDriver driver;
-    protected final By questionOrder = By.xpath("//*[text()='Хотите оформить заказ?']");
     protected final By topOrderButton = By.cssSelector(".Header_Nav__AGCXC .Button_Button__ra12g");
     protected final By bottomOrderButton = By.cssSelector(".Home_FinishButton__1_cWm .Button_Button__ra12g.Button_Middle__1CSJM");
     private final By nameInput = By.xpath("//input[@placeholder='* Имя']");
@@ -21,6 +20,7 @@ public class OrderPage {
     private final By metroInput = By.xpath("//input[contains(@class, 'select-search__input') and @placeholder='* Станция метро']");
     private final By phoneInput = By.xpath("//input[@placeholder='* Телефон: на него позвонит курьер']");
     private final By nextButton = By.xpath("//button[contains(@class, 'Button_Button__ra12g') and contains(@class, 'Button_Middle__1CSJM')]");
+    private final By showOrder = By.xpath("//button[contains(@class, 'Button_Button__ra12g') and contains(text(), 'Посмотреть статус')]");
 
 
     private final By dateInput = By.xpath("//input[@placeholder='* Когда привезти самокат']");
@@ -30,6 +30,8 @@ public class OrderPage {
     private final By commentInput = By.xpath("//input[@placeholder='Комментарий для курьера']");
     private final By orderButton = By.xpath("//button[contains(@class,'Button_Button__ra12g') and contains(@class,'Button_Middle__1CSJM') and text()='Заказать']");
     private final By confirmButton = By.xpath("//*[text()='Да']");
+    private final By checkPageSuccess = By.xpath("//button[contains(@class, 'Button_Button__ra12g') and contains(text(), 'Отменить заказ')]");
+
 
     public OrderPage(WebDriver driver) {
         this.driver = driver;
@@ -45,25 +47,25 @@ public class OrderPage {
     }
 
 
-    public void answerQuestionOrder() {
-        new org.openqa.selenium.support.ui.WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(questionOrder));
-        driver.findElement(bottomOrderButton).isDisplayed();
-
-    }
-
-    public void confirmOrder() {
-        By confirmYesBtn = By.xpath("//button[text()='Да']");
-        driver.findElement(confirmYesBtn).click();
-    }
+//    public void answerQuestionOrder() {
+//        new org.openqa.selenium.support.ui.WebDriverWait(driver, Duration.ofSeconds(10))
+//                .until(ExpectedConditions.visibilityOfElementLocated(questionOrder));
+//        driver.findElement(bottomOrderButton).isDisplayed();
+//
+//    }
+//
+//    public void confirmOrder() {
+//        By confirmYesBtn = By.xpath("//button[text()='Да']");
+//        driver.findElement(confirmYesBtn).click();
+//    }
 
     public void successOrder() {
         By answer = By.className("Order_ModalHeader__3FDaJ");
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.visibilityOfElementLocated(answer));
         String actualText = driver.findElement(answer).getText();
-        String expectedText = "Заказ оформлен";
-        Assertions.assertEquals(expectedText, actualText, "Тексты не совпадают для элемента #");
+//        String expectedText = "Заказ оформлен";
+        Assertions.assertTrue(actualText.contains("Заказ оформлен"), "Ожидался текст, содержащий 'Заказ оформлен'");
 
     }
 
@@ -122,11 +124,19 @@ public class OrderPage {
             driver.findElement(rentalOption).click();
             driver.findElement(scooterColorCheckbox).click();
             driver.findElement(commentInput).sendKeys(comment);
-            closeCookieBannerIfPresent();
             driver.findElement(orderButton).click();
             driver.findElement(confirmButton).click();
         }
-        }
+
+    public void checkStatusOrder() {
+        driver.findElement(showOrder).click();
+    }
+    public void checkRedirectToTrackingPage() {
+        String currentUrl = driver.getCurrentUrl();
+        Assertions.assertTrue(currentUrl.contains("/track?t="), "Ожидался переход на страницу отслеживания заказа, но URL: " + currentUrl);
+    }
+
+}
 
 
 

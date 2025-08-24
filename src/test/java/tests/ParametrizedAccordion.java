@@ -5,6 +5,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.openqa.selenium.WebDriver;
 import ru.yandex.praktikum.pageobjects.MainPage;
+import ru.yandex.praktikum.pageobjects.OrderPage;
 
 public class ParametrizedAccordion {
 
@@ -26,10 +27,14 @@ public class ParametrizedAccordion {
     void testAccordionOpensCorrectAnswer(int index, String expectedText) {
         WebDriver driver = extension.getDriver();
         MainPage mainPage = new MainPage(driver);
+        OrderPage orderPage = new OrderPage(driver);
+
 
         mainPage.openMainPage();
+        orderPage.closeCookieBannerIfPresent();
+
         mainPage.closeCookieBannerIfPresent();
         mainPage.openAccordionByIndex(index);
-        mainPage.checkAccordionTextByIndex(index, expectedText);
+        orderPage.checkAccordionTextByIndex(index, expectedText);
     }
 }

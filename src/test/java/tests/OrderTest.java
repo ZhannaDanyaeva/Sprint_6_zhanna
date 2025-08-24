@@ -43,13 +43,14 @@ public class OrderTest {
         OrderPage orderPage = new OrderPage(driver);
         mainPage.openMainPage();
         orderPage.clickTopOrderButton();
+        orderPage.closeCookieBannerIfPresent();
 
-        orderPage.fillFirstStep(name, surname, address, metro, phone);
+
+                        orderPage.fillFirstStep(name, surname, address, metro, phone);
                         orderPage.fillSecondStep(date, comment);
-                        orderPage.closeCookieBannerIfPresent();
-                        orderPage.answerQuestionOrder();
-                        orderPage.confirmOrder();
                         orderPage.successOrder();
+                        orderPage.checkStatusOrder();
+                        orderPage.checkRedirectToTrackingPage();
 
     }
 }
